@@ -69,4 +69,4 @@
 .practice-list input:checked::after { transform: translateX(20px); }
 
 /* Pictures fade into their effects too */
-img { transition: filter 0.3s ease; }
+img { transition: filter 0.50s ease; }

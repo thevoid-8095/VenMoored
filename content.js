@@ -18,7 +18,7 @@ const plugins = [
   {
     name: "Blur pictures",
     description: "Hover over a picture to see it clearly.",
-    run: (on) => document.documentElement.classList.toggle("practice-blue", on),
+    run: (on) => document.documentElement.classList.toggle("practice-blur", on),
   }
 ];
 
