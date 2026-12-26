@@ -1,72 +1,118 @@
-/* Top bar button */
+/* Top bar button and tip */
 #practice-button { cursor: pointer; }
 #practice-button img { display: block; width: 22px; height: 22px; }
-#practice-button[data-placed="no"] {
-  position: fixed; top: 6px; right: 110px; z-index: 10;
-  background: transparent; border: 0;
+#practice-tip {
+  position: fixed; top: 6px; left: 50%; transform: translateX(-50%); z-index: 10;
+  padding: 4px 12px; border-radius: 999px; pointer-events: none;
+  background: #2a2831; border: 1px solid #3a3842; color: #c9c7d1; font-size: 12px;
 }
 
-/* Pop-up window: grows with your plugins, then scrolls */
+/* Main window, styled like Mooted's settings */
 #practice-panel {
-  width: min(1200px, 94vw); height: fit-content;
-  min-height: 60vh; max-height: 93vh;
+  width: min(1240px, 96vw); height: 90vh; max-width: none; max-height: none;
   padding: 0; overflow: hidden; pointer-events: auto;
-  border: 1px solid #3a3842; border-radius: 12px;
-  background: #1c1b22; color: white; font-family: sans-serif;
+  border: 1px solid #3a3842; border-radius: 14px;
+  background: #1c1b22; color: #f2f1f5; font-family: inherit;
 }
 #practice-panel[open] { display: flex; }
-#practice-panel::backdrop { background: rgba(0, 0, 0, 0.7); }
+#practice-panel::backdrop, .practice-small::backdrop { background: rgba(0, 0, 0, 0.7); }
 #practice-panel aside {
-  width: 260px; flex-shrink: 0; padding: 16px; background: #2a2831;
+  width: 280px; flex-shrink: 0; box-sizing: border-box; overflow-y: auto;
+  padding: 14px 12px; background: #2a2831; border-right: 1px solid #3a3842;
 }
 #practice-panel [type=search] {
-  box-sizing: border-box; width: 100%; padding: 10px;
-  border: 1px solid #45434e; border-radius: 8px;
-  background: #242329; color: white;
+  box-sizing: border-box; width: 100%; padding: 10px 14px;
+  border: 1px solid #45434e; border-radius: 8px; background: #25232b; color: white;
 }
-#practice-panel aside p { margin: 24px 0 8px; font-size: 12px; opacity: 0.7; }
-.practice-tab { padding: 10px; border-radius: 8px; background: #413f47; }
+.practice-brand { display: flex; align-items: center; gap: 12px; margin: 16px 8px; }
+.practice-brand img { width: 40px; height: 40px; border-radius: 50%; }
+.practice-brand small { display: block; opacity: 0.65; }
+#practice-panel aside p { margin: 20px 8px 6px; font-size: 13px; font-weight: 600; opacity: 0.65; }
+.practice-tab { padding: 8px 10px; border-radius: 8px; background: #413f47; font-weight: 600; }
 #practice-panel section { flex: 1; min-width: 0; overflow-y: auto; }
 #practice-panel header {
+  position: sticky; top: 0; z-index: 1; background: #1c1b22;
   display: flex; justify-content: space-between; align-items: center;
-  padding: 8px 24px; border-bottom: 1px solid #3a3842;
+  padding: 0 24px; height: 64px; border-bottom: 1px solid #3a3842;
 }
-#practice-panel header button {
-  border: 0; background: transparent; color: white;
-  font-size: 20px; cursor: pointer;
+#practice-panel h2 { margin: 0; font-size: 20px; }
+#practice-panel h3 { margin: 24px 24px 0; font-size: 18px; }
+
+/* X buttons */
+.practice-x {
+  width: 34px; height: 34px; border: 0; border-radius: 8px;
+  background: transparent; color: #f2f1f5; font-size: 18px; cursor: pointer;
 }
+.practice-x:hover { background: #413f47; }
+
+/* Plugin cards */
 .practice-list {
-  display: grid; gap: 16px; padding: 24px;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  display: grid; gap: 16px; padding: 16px 24px 24px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
 }
-.practice-list label {
-  display: flex; justify-content: space-between; align-items: center;
-  gap: 16px; padding: 16px; cursor: pointer;
-  border: 1px solid #3a3842; border-radius: 10px; background: #242329;
+.practice-card {
+  display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start;
+  gap: 12px; padding: 16px; min-height: 100px;
+  border: 1px solid #3a3842; border-radius: 12px; background: #25232b;
+  transition: border-color 0.2s ease;
 }
-.practice-list label[hidden] { display: none; }
-.practice-list small { display: block; margin-top: 4px; opacity: 0.7; }
-.practice-list input { width: 20px; height: 20px; flex-shrink: 0; accent-color: #625bea; }
+.practice-card:hover { border-color: #625bea; }
+.practice-card[hidden] { display: none; }
+.practice-card strong { flex: 1; }
+.practice-card small { width: 100%; opacity: 0.7; }
+.practice-card button {
+  display: flex; padding: 2px; border: 0; background: transparent; color: #b9b7c2; cursor: pointer;
+}
 
-/* Gray pictures plugin (your icon stays in color) */
+/* Sliding switches */
+#practice-panel .practice-card .practice-switch {
+  display: block; position: relative; flex: 0 0 48px; box-sizing: border-box;
+  width: 48px; height: 26px; min-height: 0; margin: 0; padding: 0; border: 0;
+  border-radius: 13px; background: #55535e; cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+#practice-panel .practice-switch span {
+  position: absolute; top: 3px; left: 3px; width: 20px; height: 20px;
+  border-radius: 50%; background: white;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+#practice-panel .practice-card .practice-switch[aria-checked="true"] { background: #625bea; }
+#practice-panel .practice-switch[aria-checked="true"] span { transform: translateX(22px); }
+
+.practice-reload {
+  margin: 16px 24px 0; padding: 10px 16px; cursor: pointer;
+  border: 0; border-radius: 8px; background: #625bea; color: white; font-weight: 600;
+}
+
+/* Options window */
+.practice-small {
+  width: min(520px, 90vw); box-sizing: border-box; padding: 24px; pointer-events: auto;
+  border: 1px solid #3a3842; border-radius: 14px;
+  background: #1c1b22; color: #f2f1f5; font-family: inherit;
+}
+.practice-small .practice-x { position: absolute; top: 14px; right: 14px; }
+.practice-small h3 { margin: 0 40px 20px 0; }
+.practice-small label { display: block; }
+.practice-small input, .practice-small select, .practice-small textarea {
+  box-sizing: border-box; display: block; width: 100%; margin: 8px 0 16px; padding: 10px;
+  border: 1px solid #45434e; border-radius: 8px; background: #25232b; color: white;
+}
+.practice-small textarea { height: 160px; }
+
+/* Plugin effects */
+img { transition: filter 0.3s ease; }
 .practice-gray img { filter: grayscale(1); }
-.practice-gray #practice-button img { filter: none; }
-.practice-blur img { filter: blur(8px); }
-.practice-blur img:hover,
-.practice-blur #practice-button img { filter: none; }
-.practice-list input {
-  appearance: none; position: relative; margin: 0;
-  width: 44px; height: 24px; border-radius: 12px;
-  background: #55535e; cursor: pointer;
-  transition: background 0.25s ease;
+.practice-blur img { filter: blur(var(--practice-blur, 8px)); }
+.practice-blur img:hover { filter: none; }
+html #practice-button img, html .practice-brand img { filter: none; }
+.practice-bigtext, .practice-bigtext * { font-size-adjust: var(--practice-text) !important; }
+.practice-font, .practice-font *:not(code):not(pre) { font-family: var(--practice-font) !important; }
+#practice-panel .practice-card .practice-switch {
+  transition: background-color 0.3s ease !important;
 }
-.practice-list input::after {
-  content: ""; position: absolute; top: 3px; left: 3px;
-  width: 18px; height: 18px; border-radius: 50%;
-  background: white; transition: transform 0.25s ease;
+#practice-panel .practice-card .practice-switch span {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
-.practice-list input:checked { background: #625bea; }
-.practice-list input:checked::after { transform: translateX(20px); }
-
-/* Pictures fade into their effects too */
-img { transition: filter 0.50s ease; }
+.practice-card button img {
+  width: 22px; height: 22px; border-radius: 0 !important; filter: none !important;
+}

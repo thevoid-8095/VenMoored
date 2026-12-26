@@ -10,6 +10,6 @@
     }
   ],
   "web_accessible_resources": [
-    { "resources": ["icon.png"], "matches": ["https://mooted.app/*"] }
+    { "resources": ["icon.png", "gear.png"], "matches": ["https://mooted.app/*"] }
   ]
 }

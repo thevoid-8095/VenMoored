@@ -1,0 +1,12 @@
+# Secrets
+.env
+*.pem
+*.key
+*.crx
+
+# Junk and builds
+*.zip
+node_modules/
+Thumbs.db
+.DS_Store
+.vscode/

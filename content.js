@@ -1,4 +1,5 @@
 // ===== Your plugins. Add new ones here. =====
+// "options" are the mini settings behind the gear button.
 const plugins = [
   {
     name: "Gray pictures",
@@ -7,20 +8,191 @@ const plugins = [
   },
   {
     name: "Bigger text",
-    description: "Makes the whole page a little bigger.",
-    run: (on) => (document.documentElement.style.zoom = on ? "1.1" : ""),
-  },
-  {
-    name: "Upside down",
-    description: "Flips pictures over.",
-    run: (on) => document.querySelectorAll("img").forEach((i) => (i.style.rotate = on ? "180deg" : "")),
+    description: "Makes only the text bigger.",
+    options: [{ key: "size", label: "Size in percent (100-150)", type: "number", value: 110, min: 100, max: 150 }],
+    run: (on, options) => {
+      document.documentElement.classList.toggle("practice-bigtext", on);
+      document.documentElement.style.setProperty("--practice-text", (0.52 * options.size) / 100);
+    },
   },
   {
     name: "Blur pictures",
-    description: "Hover over a picture to see it clearly.",
-    run: (on) => document.documentElement.classList.toggle("practice-blur", on),
-  }
+    description: "Hover over a picture to see it.",
+    options: [{ key: "blur", label: "Blur strength (2-20)", type: "number", value: 8, min: 2, max: 20 }],
+    run: (on, options) => {
+      document.documentElement.classList.toggle("practice-blur", on);
+      document.documentElement.style.setProperty("--practice-blur", options.blur + "px");
+    },
+  },
+  {
+    name: "Anonymise file names",
+    description: "Renames files you pick before they upload.",
+    options: [{ key: "prefix", label: "New name starts with", type: "text", value: "file" }],
+    run: (on, options) => {
+      if (!on) return;
+      window.addEventListener("change", (event) => {
+        const input = event.target;
+        if (input.type !== "file" || !input.files.length) return;
+        const renamed = new DataTransfer();
+        for (const file of input.files) {
+          const dot = file.name.lastIndexOf(".");
+          const ending = dot > 0 ? file.name.slice(dot) : "";
+          const random = Math.random().toString(36).slice(2, 8);
+          renamed.items.add(new File([file], options.prefix + "-" + random + ending, { type: file.type }));
+        }
+        input.files = renamed.files;
+      }, true);
+    },
+  },
+  {
+    name: "View text",
+    description: "Alt + click text to view and copy it.",
+    run: (on) => {
+      if (!on) return;
+      window.addEventListener("click", (event) => {
+        if (!event.altKey || event.target.closest("dialog")) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const box = document.createElement("textarea");
+        box.readOnly = true;
+        box.value = event.target.innerText || "";
+        openWindow("View text", box);
+        box.select();
+      }, true);
+    },
+  },
+  {
+    name: "Custom font",
+    description: "Changes the font everywhere.",
+    options: [{ key: "font", label: "Font", type: "select", value: "Poppins", choices: [
+      "Arial", "Verdana", "Georgia", "Comic Sans MS", "Courier New", "Trebuchet MS",
+      "Poppins", "Inter", "Roboto", "Open Sans", "Lato", "Montserrat", "Nunito", "Quicksand",
+      "Raleway", "Ubuntu", "Oswald", "Merriweather", "Playfair Display", "Lora",
+      "Fira Code", "JetBrains Mono", "Space Mono", "Pacifico", "Lobster", "Caveat",
+      "Comic Neue", "Bangers", "Press Start 2P", "VT323",
+    ] }],
+    run: (on, options) => {
+      if (!on) return;
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = "https://fonts.googleapis.com/css2?family=" + options.font.replaceAll(" ", "+");
+      document.head.append(link);
+      document.documentElement.style.setProperty("--practice-font", `"${options.font}", sans-serif`);
+      document.documentElement.classList.add("practice-font");
+    },
+  },
 ];
+
+// ===== More plugins =====
+function addStyle(css) {
+  const style = document.createElement("style");
+  style.textContent = css;
+  document.head.append(style);
+}
+// For plugins that only need CSS.
+const look = (name, description, css) => ({ name, description, run: (on) => on && addStyle(css) });
+// For plugins that only need a little code when turned on.
+const when = (name, description, start) => ({ name, description, run: (on) => on && start() });
+const floating = (position) => {
+  const el = document.createElement("div");
+  el.style.cssText = "position:fixed;z-index:10;pointer-events:none;background:#2a2831;color:white;padding:4px 10px;border-radius:8px;font-size:12px;" + position;
+  document.body.append(el);
+  return el;
+};
+
+plugins.push(
+  look("Square pictures", "Removes rounded corners.", "img { border-radius: 0 !important; }"),
+  look("Thin scrollbars", "Slimmer scrollbars.", "* { scrollbar-width: thin !important; }"),
+  look("No animations", "Reduces movement.", "body *:not(dialog *) { animation: none !important; transition: none !important; }"),
+  when("Privacy blur", "Blurs Mooted when you switch windows.", () => {
+    addStyle("html.practice-away body { filter: blur(12px); }");
+    window.addEventListener("blur", () => document.documentElement.classList.add("practice-away"));
+    window.addEventListener("focus", () => document.documentElement.classList.remove("practice-away"));
+  }),
+  when("Clock", "Shows the time at the bottom.", () => {
+    const el = floating("bottom:6px;left:50%");
+    const tick = () => (el.textContent = new Date().toLocaleTimeString());
+    tick();
+    setInterval(tick, 1000);
+  }),
+  when("Character counter", "Counts characters as you type.", () => {
+    const el = floating("bottom:6px;right:12px");
+    el.hidden = true;
+    document.addEventListener("input", (event) => {
+      const box = event.target;
+      if (box.closest("dialog")) return;
+      const length = (box.value ?? box.innerText).trim().length;
+      el.textContent = length + " characters";
+      el.hidden = !length;
+    }, true);
+  }),
+  when("Clean links", "Removes tracking tags from links you click.", () => {
+    window.addEventListener("click", (event) => {
+      const link = event.target.closest("a[href^='http']");
+      if (!link) return;
+      const url = new URL(link.href);
+      const tracking = [...url.searchParams.keys()].filter((key) => /^(utm_|fbclid$|gclid$|igshid$)/.test(key));
+      if (!tracking.length) return;
+      tracking.forEach((key) => url.searchParams.delete(key));
+      link.href = url.href;
+    }, true);
+  }),
+  when("Link check", "Asks before opening other websites.", () => {
+    window.addEventListener("click", (event) => {
+      const link = event.target.closest("a[href^='http']");
+      if (!link || new URL(link.href).origin === location.origin) return;
+      if (!confirm("Open this link?\n" + link.href)) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }, true);
+  }),
+  when("Image zoom", "Shift + click a picture to enlarge it.", () => {
+    window.addEventListener("click", (event) => {
+      if (!event.shiftKey || event.target.tagName !== "IMG") return;
+      event.preventDefault();
+      event.stopPropagation();
+      const big = document.createElement("img");
+      big.src = event.target.currentSrc || event.target.src;
+      big.style.cssText = "max-width:100%;max-height:70vh;display:block;margin:auto";
+      openWindow("Image", big);
+    }, true);
+  }),
+  {
+    name: "Quick CSS",
+    description: "Write your own styles.",
+    options: [{ key: "css", label: "Your CSS", type: "textarea", value: "" }],
+    run: (on, options) => on && addStyle(options.css),
+  },
+);
+
+// A small window, used for options and for View text.
+function openWindow(title, ...content) {
+  const small = document.createElement("dialog");
+  small.className = "practice-small";
+  const heading = document.createElement("h3");
+  heading.textContent = title;
+  const close = document.createElement("button");
+  close.type = "button";
+  close.textContent = "✕";
+  close.title = "Close";
+  close.className = "practice-x";
+  close.addEventListener("click", () => small.close());
+  small.append(close, heading, ...content);
+  small.addEventListener("close", () => small.remove());
+  for (const type of ["pointerdown", "mousedown", "click", "keydown"]) {
+    small.addEventListener(type, (event) => event.stopPropagation());
+  }
+  (panel.open ? panel : document.body).append(small);
+  small.showModal();
+}
+
+// Reads a saved option, or uses its starting value.
+function getOption(plugin, option) {
+  const saved = localStorage.getItem(plugin.name + ":" + option.key) || option.value;
+  if (option.type !== "number") return saved;
+  return Math.min(option.max, Math.max(option.min, Number(saved)));
+}
 
 // ===== The pop-up window =====
 const panel = document.createElement("dialog");
@@ -28,34 +200,90 @@ panel.id = "practice-panel";
 panel.innerHTML = `
   <aside>
     <input type="search" placeholder="Search plugins">
+    <div class="practice-brand"><img alt=""><div><strong>Venmoored</strong><small>Client mod for Mooted</small></div></div>
     <p>Venmoored</p>
-    <div class="practice-tab">Plugins</div>
+    <div class="practice-tab">🧩 Plugins</div>
+    <p class="practice-hint">Alt + Shift + V opens this menu</p>
   </aside>
   <section>
-    <header><h2>Plugins</h2><button type="button" title="Close">✕</button></header>
+    <header><h2>Plugins</h2><button type="button" class="practice-x" title="Close">✕</button></header>
+    <h3>Your plugins</h3>
     <div class="practice-list"></div>
   </section>`;
+panel.querySelector(".practice-brand img").src = chrome.runtime.getURL("icon.png");
 
 const list = panel.querySelector(".practice-list");
 
+const reload = document.createElement("button");
+reload.type = "button";
+reload.textContent = "Reload to apply changes";
+reload.className = "practice-reload";
+reload.hidden = true;
+reload.addEventListener("click", () => location.reload());
+list.before(reload);
+
 for (const plugin of plugins) {
-  const card = document.createElement("label");
-  const text = document.createElement("span");
+  const card = document.createElement("div");
+  card.className = "practice-card";
   const name = document.createElement("strong");
   const description = document.createElement("small");
-  const check = document.createElement("input");
+  const check = document.createElement("button");
+  const knob = document.createElement("span");
   name.textContent = plugin.name;
   description.textContent = plugin.description;
-  check.type = "checkbox";
-  check.checked = localStorage.getItem(plugin.name) === "yes";
-  check.addEventListener("change", () => {
-    localStorage.setItem(plugin.name, check.checked ? "yes" : "no");
-    plugin.run(check.checked);
+  check.type = "button";
+  check.className = "practice-switch";
+  check.setAttribute("role", "switch");
+  check.title = plugin.name;
+  const on = localStorage.getItem(plugin.name) === "yes";
+  check.setAttribute("aria-checked", on);
+  check.append(knob);
+  check.addEventListener("click", () => {
+    const next = check.getAttribute("aria-checked") !== "true";
+    check.setAttribute("aria-checked", next);
+    localStorage.setItem(plugin.name, next ? "yes" : "no");
+    reload.hidden = false;
   });
-  text.append(name, description);
-  card.append(text, check);
+  card.append(name);
+
+  if (plugin.options) {
+    const gear = document.createElement("button");
+    gear.type = "button";
+    const gearImage = document.createElement("img");
+    gearImage.src = chrome.runtime.getURL("gear.png");
+    gearImage.alt = "Options";
+    gear.append(gearImage);
+    gear.title = plugin.name + " options";
+    gear.addEventListener("click", () => {
+      const fields = plugin.options.map((option) => {
+        const label = document.createElement("label");
+        const tag = option.type === "select" || option.type === "textarea" ? option.type : "input";
+        const input = document.createElement(tag);
+        if (option.type === "select") {
+          for (const choice of option.choices) input.add(new Option(choice));
+        } else if (tag === "input") {
+          input.type = option.type;
+          if (option.type === "number") Object.assign(input, { min: option.min, max: option.max });
+        }
+        input.value = getOption(plugin, option);
+        input.addEventListener("input", () => {
+          localStorage.setItem(plugin.name + ":" + option.key, input.value);
+          reload.hidden = false;
+        });
+        label.append(option.label, input);
+        return label;
+      });
+      openWindow(plugin.name, ...fields);
+    });
+    card.append(gear);
+  }
+
+  card.append(check, description);
   list.append(card);
-  plugin.run(check.checked);
+
+  const options = {};
+  for (const option of plugin.options || []) options[option.key] = getOption(plugin, option);
+  plugin.run(on, options);
 }
 
 panel.querySelector("header button").addEventListener("click", () => panel.close());
@@ -81,6 +309,16 @@ icon.alt = "Plugins";
 button.append(icon);
 button.addEventListener("click", () => panel.showModal());
 
+window.addEventListener("keydown", (event) => {
+  if (!event.altKey || !event.shiftKey || event.code !== "KeyV") return;
+  event.preventDefault();
+  panel.open ? panel.close() : panel.showModal();
+}, true);
+
+const tip = document.createElement("div");
+tip.id = "practice-tip";
+tip.textContent = "Alt + Shift + V for Venmoored plugin menu";
+
 // Find Mooted's first icon in the top right, and sit next to it.
 function placeButton() {
   if (button.isConnected && button.dataset.placed === "yes") return;
@@ -98,10 +336,7 @@ function placeButton() {
     button.id = "practice-button";
     button.dataset.placed = "yes";
     icons[0].before(button);
-  } else if (!button.isConnected) {
-    button.id = "practice-button";
-    button.dataset.placed = "no"; // float until the top bar shows up
-    document.body.append(button);
+    document.body.append(tip);
   }
 }
 
