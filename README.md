@@ -13,7 +13,8 @@ Download link can be found here: https://github.com/thevoid-8095/Venmoored/archi
 
 Keep the extracted folder, because the extension runs from it.
 
-**Updating:** download the new zip, replace the files in your folder, click reload on the extensions page and refresh Mooted.
+**Updating:** 
+- Download the new zip, replace the files in your folder, click reload on the extensions page and refresh Mooted. [Click here for all versions and changes](https://github.com/thevoid-8095/VenMoored/releases).
 
 ## Plugins
 - **Looks:** Gray pictures, Blur pictures, Square pictures, Thin scrollbars, No animations, Bigger text, Custom font, Quick CSS
@@ -22,8 +23,6 @@ Keep the extracted folder, because the extension runs from it.
 
 ## Support
 Join the [Venmoored server on Mooted](https://mooted.app/invite/R5nAkjS), or open an issue on this repository. Never share passwords or private messages.
-
-Changes apply after you reload Mooted.
 
 ## Privacy
 - Venmoored sends no data to its developer and has no analytics.

@@ -1,6 +1,14 @@
 {
   "manifest_version": 3,
-  "name": "Venmoored Practice",
+  "icons": {
+  "16": "logo.png",
+  "48": "logo.png",
+  "128": "logo.png"
+  },
+  "action": {
+    "default_icon": "logo.png"
+  },
+  "name": "Venmoored",
   "version": "0.1",
   "content_scripts": [
     {
@@ -10,6 +18,6 @@
     }
   ],
   "web_accessible_resources": [
-    { "resources": ["icon.png", "gear.png"], "matches": ["https://mooted.app/*"] }
+    { "resources": ["icon.png", "gear.png", "backup.png", "plugins.png"], "matches": ["https://mooted.app/*"] }
   ]
 }

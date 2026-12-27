@@ -4,15 +4,15 @@ const plugins = [
   {
     name: "Gray pictures",
     description: "Turns pictures black and white.",
-    run: (on) => document.documentElement.classList.toggle("practice-gray", on),
+    run: (on) => document.documentElement.classList.toggle("venmoored-gray", on),
   },
   {
     name: "Bigger text",
     description: "Makes only the text bigger.",
     options: [{ key: "size", label: "Size in percent (100-150)", type: "number", value: 110, min: 100, max: 150 }],
     run: (on, options) => {
-      document.documentElement.classList.toggle("practice-bigtext", on);
-      document.documentElement.style.setProperty("--practice-text", (0.52 * options.size) / 100);
+      document.documentElement.classList.toggle("venmoored-bigtext", on);
+      document.documentElement.style.setProperty("--venmoored-text", (0.52 * options.size) / 100);
     },
   },
   {
@@ -20,8 +20,8 @@ const plugins = [
     description: "Hover over a picture to see it.",
     options: [{ key: "blur", label: "Blur strength (2-20)", type: "number", value: 8, min: 2, max: 20 }],
     run: (on, options) => {
-      document.documentElement.classList.toggle("practice-blur", on);
-      document.documentElement.style.setProperty("--practice-blur", options.blur + "px");
+      document.documentElement.classList.toggle("venmoored-blur", on);
+      document.documentElement.style.setProperty("--venmoored-blur", options.blur + "px");
     },
   },
   {
@@ -77,9 +77,17 @@ const plugins = [
       link.rel = "stylesheet";
       link.href = "https://fonts.googleapis.com/css2?family=" + options.font.replaceAll(" ", "+");
       document.head.append(link);
-      document.documentElement.style.setProperty("--practice-font", `"${options.font}", sans-serif`);
-      document.documentElement.classList.add("practice-font");
+      document.documentElement.style.setProperty("--venmoored-font", `"${options.font}", sans-serif`);
+      document.documentElement.classList.add("venmoored-font");
     },
+  },
+  {
+    name: "Upside down",
+    description: "Flips pictures over.",
+    run: (on) =>
+      document.querySelectorAll("img").forEach((i) => {
+        if (!i.closest("#venmoored-button, dialog")) i.style.rotate = on ? "180deg" : "";
+      }),
   },
 ];
 
@@ -105,9 +113,9 @@ plugins.push(
   look("Thin scrollbars", "Slimmer scrollbars.", "* { scrollbar-width: thin !important; }"),
   look("No animations", "Reduces movement.", "body *:not(dialog *) { animation: none !important; transition: none !important; }"),
   when("Privacy blur", "Blurs Mooted when you switch windows.", () => {
-    addStyle("html.practice-away body { filter: blur(12px); }");
-    window.addEventListener("blur", () => document.documentElement.classList.add("practice-away"));
-    window.addEventListener("focus", () => document.documentElement.classList.remove("practice-away"));
+    addStyle("html.venmoored-away body { filter: blur(12px); }");
+    window.addEventListener("blur", () => document.documentElement.classList.add("venmoored-away"));
+    window.addEventListener("focus", () => document.documentElement.classList.remove("venmoored-away"));
   }),
   when("Clock", "Shows the time at the bottom.", () => {
     const el = floating("bottom:6px;left:50%");
@@ -169,14 +177,14 @@ plugins.push(
 // A small window, used for options and for View text.
 function openWindow(title, ...content) {
   const small = document.createElement("dialog");
-  small.className = "practice-small";
+  small.className = "venmoored-small";
   const heading = document.createElement("h3");
   heading.textContent = title;
   const close = document.createElement("button");
   close.type = "button";
   close.textContent = "✕";
   close.title = "Close";
-  close.className = "practice-x";
+  close.className = "venmoored-x";
   close.addEventListener("click", () => small.close());
   small.append(close, heading, ...content);
   small.addEventListener("close", () => small.remove());
@@ -196,35 +204,35 @@ function getOption(plugin, option) {
 
 // ===== The pop-up window =====
 const panel = document.createElement("dialog");
-panel.id = "practice-panel";
+panel.id = "venmoored-panel";
 panel.innerHTML = `
   <aside>
-    <input type="search" placeholder="Search plugins">
-    <div class="practice-brand"><img alt=""><div><strong>Venmoored</strong><small>Client mod for Mooted</small></div></div>
+    <input type="search" placeholder="Search">
+    <div class="venmoored-brand"><img alt=""><div><strong>Venmoored</strong><small>Client mod for Mooted</small></div></div>
     <p>Venmoored</p>
-    <div class="practice-tab">🧩 Plugins</div>
-    <p class="practice-hint">Alt + Shift + V opens this menu</p>
+    <div class="venmoored-tab">🧩 Plugins</div>
+    <p class="venmoored-hint">Alt + Shift + V opens this menu</p>
   </aside>
   <section>
-    <header><h2>Plugins</h2><button type="button" class="practice-x" title="Close">✕</button></header>
+    <header><h2>Plugins</h2><button type="button" class="venmoored-x" title="Close">✕</button></header>
     <h3>Your plugins</h3>
-    <div class="practice-list"></div>
+    <div class="venmoored-list"></div>
   </section>`;
-panel.querySelector(".practice-brand img").src = chrome.runtime.getURL("icon.png");
+panel.querySelector(".venmoored-brand img").src = chrome.runtime.getURL("icon.png");
 
-const list = panel.querySelector(".practice-list");
+const list = panel.querySelector(".venmoored-list");
 
 const reload = document.createElement("button");
 reload.type = "button";
 reload.textContent = "Reload to apply changes";
-reload.className = "practice-reload";
+reload.className = "venmoored-reload";
 reload.hidden = true;
 reload.addEventListener("click", () => location.reload());
 list.before(reload);
 
 for (const plugin of plugins) {
   const card = document.createElement("div");
-  card.className = "practice-card";
+  card.className = "venmoored-card";
   const name = document.createElement("strong");
   const description = document.createElement("small");
   const check = document.createElement("button");
@@ -232,7 +240,7 @@ for (const plugin of plugins) {
   name.textContent = plugin.name;
   description.textContent = plugin.description;
   check.type = "button";
-  check.className = "practice-switch";
+  check.className = "venmoored-switch";
   check.setAttribute("role", "switch");
   check.title = plugin.name;
   const on = localStorage.getItem(plugin.name) === "yes";
@@ -297,6 +305,128 @@ panel.querySelector("[type=search]").addEventListener("input", (event) => {
 for (const type of ["pointerdown", "mousedown", "click", "keydown"]) {
   panel.addEventListener(type, (event) => event.stopPropagation());
 }
+// ===== Export and import settings =====
+function settingKeys() {
+  return plugins.flatMap((p) => [p.name, ...(p.options || []).map((o) => p.name + ":" + o.key)]);
+}
+
+const exportButton = document.createElement("button");
+exportButton.type = "button";
+exportButton.className = "venmoored-backup";
+exportButton.textContent = "Export settings";
+exportButton.addEventListener("click", () => {
+  const settings = {};
+  for (const key of settingKeys()) {
+    const value = localStorage.getItem(key);
+    if (value !== null) settings[key] = value;
+  }
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(settings, null, 2)], { type: "application/json" }));
+  link.download = "venmoored-settings.json";
+  link.click();
+});
+
+const picker = document.createElement("input");
+picker.type = "file";
+picker.accept = ".json";
+picker.addEventListener("change", async () => {
+  try {
+    const settings = JSON.parse(await picker.files[0].text());
+    if (!confirm("Replace your settings? Only import files you trust.")) return;
+    for (const key of settingKeys()) {
+      if (typeof settings[key] === "string") localStorage.setItem(key, settings[key]);
+    }
+    location.reload();
+  } catch {
+    alert("That isn't a valid settings file.");
+  }
+});
+
+const importButton = exportButton.cloneNode();
+importButton.textContent = "Import settings";
+importButton.addEventListener("click", () => {
+  picker.value = "";
+  picker.click();
+});
+
+const pluginsTab = panel.querySelector(".venmoored-tab");
+const backupTab = document.createElement("div");
+backupTab.className = "venmoored-tab";
+backupTab.textContent = "💾 Backup & restore";
+pluginsTab.after(backupTab);
+function setTab(tab, file, text) {
+  const image = document.createElement("img");
+  image.src = chrome.runtime.getURL(file);
+  image.alt = "";
+  tab.textContent = "";
+  tab.append(image, text);
+}
+setTab(pluginsTab, "plugins.png", "Plugins");
+setTab(backupTab, "backup.png", "Backup & restore");
+
+const backupPage = document.createElement("div");
+backupPage.className = "venmoored-page";
+const note = document.createElement("p");
+note.textContent = "Save your settings to a file, or load them on another device. Only import files you trust.";
+backupPage.append(note, exportButton, importButton);
+const warning = document.createElement("div");
+warning.className = "venmoored-warning";
+warning.innerHTML = "<strong>Notice</strong>Importing another settings file will overwrite your current settings.";
+backupPage.prepend(warning);
+panel.querySelector("section").append(backupPage);
+
+function showTab(backup) {
+  panel.classList.toggle("on-backup", backup);
+  panel.querySelector("h2").textContent = backup ? "Backup & restore" : "Plugins";
+  panel.querySelector("section h3").hidden = backup;
+  list.hidden = backup;
+  backupPage.hidden = !backup;
+  pluginsTab.classList.toggle("active", !backup);
+  backupTab.classList.toggle("active", backup);
+}
+pluginsTab.addEventListener("click", () => showTab(false));
+backupTab.addEventListener("click", () => showTab(true));
+const search = panel.querySelector("[type=search]");
+const empty = document.createElement("p");
+empty.textContent = "No results found.";
+empty.style.margin = "24px";
+empty.hidden = true;
+panel.querySelector("section").append(empty);
+
+search.addEventListener("input", () => {
+  const words = search.value.trim().toLowerCase();
+  if (!words) return showTab(false);
+  const inPlugins = [...list.children].some((card) => !card.hidden);
+  const inBackup = ("backup & restore " + backupPage.textContent).toLowerCase().includes(words);
+  panel.querySelector("h2").textContent = "Search results";
+  panel.querySelector("section h3").hidden = !inPlugins;
+  list.hidden = !inPlugins;
+  backupPage.hidden = !inBackup;
+  empty.hidden = inPlugins || inBackup;
+  panel.classList.remove("on-backup");
+});
+
+// Clicking a tab clears the search.
+for (const tab of [pluginsTab, backupTab]) {
+  tab.addEventListener("click", () => {
+    search.value = "";
+    empty.hidden = true;
+    for (const card of list.children) card.hidden = false;
+  });
+}
+showTab(false);
+const brand = panel.querySelector(".venmoored-brand");
+brand.title = "Open Venmoored on GitHub";
+brand.setAttribute("role", "link");
+brand.tabIndex = 0;
+
+function openGitHub() {
+  window.open("https://github.com/thevoid-8095/VenMoored", "_blank", "noopener");
+}
+brand.addEventListener("click", openGitHub);
+brand.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") openGitHub();
+});
 document.body.append(panel);
 
 // ===== The top bar button =====
@@ -316,7 +446,7 @@ window.addEventListener("keydown", (event) => {
 }, true);
 
 const tip = document.createElement("div");
-tip.id = "practice-tip";
+tip.id = "venmoored-tip";
 tip.textContent = "Alt + Shift + V for Venmoored plugin menu";
 
 // Find Mooted's first icon in the top right, and sit next to it.
@@ -333,7 +463,7 @@ function placeButton() {
 
   if (icons.length) {
     button.className = icons[0].className; // copy the look of Mooted's icons
-    button.id = "practice-button";
+    button.id = "venmoored-button";
     button.dataset.placed = "yes";
     icons[0].before(button);
     document.body.append(tip);
