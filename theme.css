@@ -116,3 +116,15 @@ html #practice-button img, html .practice-brand img { filter: none; }
 .practice-card button img {
   width: 22px; height: 22px; border-radius: 0 !important; filter: none !important;
 }
+#practice-button {
+  display: flex !important; align-items: center; justify-content: center;
+  width: 32px; height: 32px; padding: 0 !important;
+  border: 0; border-radius: 8px; background: transparent;
+  transition: background-color 0.15s ease;
+}
+#practice-button:hover {
+  background: #2a2831 !important;
+}
+html #practice-button:hover img {
+  filter: brightness(1.5);
+}
