@@ -1,3 +1,7 @@
+function startVenMoored() {
+chrome.runtime.sendMessage("on-mooted");
+window.addEventListener("pageshow", () => chrome.runtime.sendMessage("on-mooted"));
+
 // ===== Your plugins. Add new ones here. =====
 // "options" are the mini settings behind the gear button.
 const plugins = [
@@ -583,3 +587,20 @@ function placeButton() {
 
 placeButton();
 new MutationObserver(placeButton).observe(document.body, { childList: true, subtree: true });
+}
+
+// Only run inside the chat, not on the login page or other parts of the site.
+const inChat = () => location.pathname.startsWith("/channels/");
+let started = false;
+
+function checkPage() {
+  if (!started && inChat()) {
+    started = true;
+    startVenMoored();
+  } else if (started && !inChat()) {
+    location.reload(); // left the chat, so clear the plugins away
+  }
+}
+
+checkPage();
+setInterval(checkPage, 500); // Mooted changes pages without reloading

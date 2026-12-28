@@ -6,7 +6,11 @@
   "128": "logo.png"
   },
   "action": {
-    "default_icon": "logo.png"
+    "default_icon": "logo-gray.png"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["background.js"]
   },
   "name": "VenMoored",
   "version": "0.1",
