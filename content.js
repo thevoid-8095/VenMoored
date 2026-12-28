@@ -117,12 +117,27 @@ plugins.push(
     window.addEventListener("blur", () => document.documentElement.classList.add("venmoored-away"));
     window.addEventListener("focus", () => document.documentElement.classList.remove("venmoored-away"));
   }),
-  when("Clock", "Shows the time at the bottom.", () => {
-    const el = floating("bottom:6px;left:50%");
-    const tick = () => (el.textContent = new Date().toLocaleTimeString());
-    tick();
-    setInterval(tick, 1000);
-  }),
+  {
+    name: "Clock",
+    description: "Shows the time beside the VenMoored button.",
+    options: [{ key: "utc", label: "UTC offset, like -5 or +5:30 (blank = your computer's time)", type: "text", value: "" }],
+    run: (on, options) => {
+      if (!on) return;
+      const match = options.utc.match(/([+-]?)(\d{1,2})(?::(\d{2}))?/);
+      const offset = match && (match[1] === "-" ? -1 : 1) * (Number(match[2]) * 60 + Number(match[3] || 0));
+      const clock = document.createElement("span");
+      clock.className = "venmoored-clock";
+      const tick = () => {
+        clock.textContent = match
+          ? new Date(Date.now() + offset * 60000).toLocaleTimeString([], { timeZone: "UTC" })
+          : new Date().toLocaleTimeString();
+        const button = document.getElementById("venmoored-button");
+        if (button && clock.nextElementSibling !== button) button.before(clock);
+      };
+      tick();
+      setInterval(tick, 1000);
+    },
+  },
   when("Character counter", "Counts characters as you type.", () => {
     const el = floating("bottom:6px;right:12px");
     el.hidden = true;
@@ -175,6 +190,78 @@ plugins.push(
 );
 
 // A small window, used for options and for View text.
+const defaultEmojis = ["❤️", "❤️‍🔥", "👍", "😭", "💀", "🔥", "😂", "💔", "🎉", "👀", "🙏", "😔"];
+const plain = (emoji) => emoji.replaceAll("\uFE0F", "");
+
+plugins.push({
+  name: "More quick reactions",
+  description: "Choose the emojis on the message hover bar.",
+  options: [
+    { key: "count", label: "Reactions in the bar (1-12)", type: "number", value: 7, min: 1, max: 12 },
+    ...defaultEmojis.map((emoji, i) => ({ key: "emoji" + (i + 1), label: "Emoji " + (i + 1), type: "text", value: emoji, slot: i + 1 })),
+  ],
+  run: (on, options) => {
+    if (!on) return;
+
+    async function react(bar, emoji) {
+      const before = new Set(document.querySelectorAll("img"));
+      const hidden = [];
+      const hider = new MutationObserver((changes) => {
+        for (const change of changes) {
+          for (const node of change.addedNodes) {
+            if (node.nodeType === 1) { node.style.opacity = "0"; hidden.push(node); }
+          }
+        }
+      });
+      hider.observe(document.body, { childList: true, subtree: true });
+      const show = () => { hider.disconnect(); hidden.forEach((node) => (node.style.opacity = "")); };
+
+      bar.querySelector('[aria-label="Add reaction"]')?.click();
+      for (let tries = 0; tries < 20; tries++) {
+        await new Promise((done) => setTimeout(done, 100));
+        const found = [...document.querySelectorAll("img")].find(
+          (img) => plain(img.alt) === plain(emoji) && !before.has(img) && !img.closest(".message-hover-bar")
+        );
+        if (found) {
+          hider.disconnect();
+          (found.closest("button") || found).click();
+          setTimeout(show, 500);
+          return;
+        }
+      }
+      show();
+    }
+
+    function fill() {
+      for (const bar of document.querySelectorAll(".message-hover-bar")) {
+        if (bar.querySelector(".venmoored-quick")) continue;
+        const originals = [...bar.querySelectorAll(".hover-quick")];
+        if (!originals.length) continue;
+        for (let i = 1; i <= options.count; i++) {
+          const emoji = options["emoji" + i].trim();
+          const button = originals[0].cloneNode(true);
+          button.classList.add("venmoored-quick");
+          button.setAttribute("aria-label", "React with " + emoji);
+          const image = button.querySelector("img");
+          const points = [...emoji].map((c) => c.codePointAt(0).toString(16));
+          const code = points.filter((c) => points.includes("200d") || c !== "fe0f").join("-");
+          image.alt = emoji;
+          image.src = image.src.replace(/[^/]+\.svg$/, code + ".svg");
+          button.addEventListener("click", (event) => {
+            event.stopPropagation();
+            const same = originals.find((o) => plain(o.querySelector("img").alt) === plain(emoji));
+            same ? same.click() : react(bar, emoji);
+          });
+          bar.querySelector(".hover-divider")?.before(button);
+        }
+        originals.forEach((button) => (button.style.display = "none"));
+      }
+    }
+
+    new MutationObserver(fill).observe(document.body, { childList: true, subtree: true });
+    fill();
+  },
+});
 function openWindow(title, ...content) {
   const small = document.createElement("dialog");
   small.className = "venmoored-small";
@@ -230,6 +317,19 @@ reload.hidden = true;
 reload.addEventListener("click", () => location.reload());
 list.before(reload);
 
+// Remembers how things were when the page loaded.
+function currentSettings() {
+  return JSON.stringify(plugins.map((plugin) => {
+    const on = localStorage.getItem(plugin.name) === "yes";
+    const options = on ? (plugin.options || []).map((o) => String(getOption(plugin, o))) : [];
+    return [on, options];
+  }));
+}
+const atLoad = currentSettings();
+
+function checkReload() {
+  reload.hidden = currentSettings() === atLoad;
+}
 for (const plugin of plugins) {
   const card = document.createElement("div");
   card.className = "venmoored-card";
@@ -250,7 +350,7 @@ for (const plugin of plugins) {
     const next = check.getAttribute("aria-checked") !== "true";
     check.setAttribute("aria-checked", next);
     localStorage.setItem(plugin.name, next ? "yes" : "no");
-    reload.hidden = false;
+    checkReload();
   });
   card.append(name);
 
@@ -276,11 +376,17 @@ for (const plugin of plugins) {
         input.value = getOption(plugin, option);
         input.addEventListener("input", () => {
           localStorage.setItem(plugin.name + ":" + option.key, input.value);
-          reload.hidden = false;
+          checkReload();
         });
         label.append(option.label, input);
         return label;
       });
+      const update = () => fields.forEach((field, i) => {
+        const slot = plugin.options[i].slot;
+        if (slot) field.hidden = slot > getOption(plugin, plugin.options[0]);
+      });
+      fields.forEach((field) => field.addEventListener("input", update));
+      update();
       openWindow(plugin.name, ...fields);
     });
     card.append(gear);

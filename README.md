@@ -1,20 +1,9 @@
-# Venmoored
+# VenMoored
 
-An unofficial browser extension created by **thevoid** and **Kairox402** that adds plugins to [Mooted](https://mooted.app/), a free, calm space to chat, call and build communities with others.
+An unofficial client mod created by [**thevoid**](https://github.com/thevoid-8095) and [**Kairox402**](https://github.com/Kairox402) for [Mooted](https://mooted.app/).
 
-## Install Venmoored
-Download link can be found here: https://github.com/thevoid-8095/Venmoored/archive/refs/heads/main.zip
-
-## Install (Chrome or Edge)
-1. Download the [zip](https://github.com/thevoid-8095/Venmoored/archive/refs/heads/main.zip), then right-click it and choose **Extract All**.
-2. Open `chrome://extensions` or `edge://extensions`.
-4. Click **Load unpacked** and pick the folder that contains `manifest.json`. **Developer mode must be enabled.**
-5. Refresh Mooted. Click the Venmoored icon or press **Alt + Shift + V**.
-
-Keep the extracted folder, because the extension runs from it.
-
-**Updating:** 
-- Download the new zip, replace the files in your folder, click reload on the extensions page and refresh Mooted. [Click here for all versions and changes](https://github.com/thevoid-8095/VenMoored/releases).
+## Install VenMoored
+[Installation guide for all browsers](INSTALLATION.md)
 
 ## Plugins
 - **Looks:** Gray pictures, Blur pictures, Square pictures, Thin scrollbars, No animations, Bigger text, Custom font, Quick CSS

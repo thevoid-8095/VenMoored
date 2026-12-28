@@ -227,3 +227,25 @@ html #venmoored-button:hover img {
   transition: background-color 0.2s ease;
 }
 .venmoored-brand:hover { background: #37353f; }
+#venmoored-panel .venmoored-reload {
+  font-family: inherit !important; font-size: 14px; font-weight: 600;
+}
+#venmoored-panel .venmoored-reload {
+  background: #625bea;
+  transition: background-color 0.2s ease !important;
+}
+#venmoored-panel .venmoored-reload:hover {
+  background: #4a45b2;
+}
+html.venmoored-gray :is(img, video, canvas, svg image, [style*="background-image"]) {
+  filter: grayscale(1) !important;
+}
+html.venmoored-gray #venmoored-button img {
+  filter: none !important;
+}
+.venmoored-clock {
+  align-self: center; margin-right: 8px; padding: 4px 10px;
+  border-radius: 8px; background: #2a2831; color: white;
+  font-size: 12px; white-space: nowrap;
+}
+.venmoored-small { max-height: 85vh; overflow-y: auto; }
