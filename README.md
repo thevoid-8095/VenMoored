@@ -11,7 +11,7 @@ An unofficial client mod created by [**thevoid**](https://github.com/thevoid-809
 - **Privacy and safety:** Anonymise file names, Privacy blur, Clean links, Link check
 
 ## Support
-Join the [Venmoored server on Mooted](https://mooted.app/invite/R5nAkjS), or open an issue on this repository. Never share passwords or private messages.
+Join the [Venmoored server on Mooted](https://mooted.app/invite/venmoored), or open an issue on this repository. Never share passwords or private messages.
 
 ## Privacy
 - Venmoored sends no data to its developer and has no analytics.

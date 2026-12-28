@@ -188,7 +188,12 @@ plugins.push(
     run: (on, options) => on && addStyle(options.css),
   },
 );
-
+plugins.push({
+  name: "Highlight color",
+  description: "Picks the color of text you select.",
+  options: [{ key: "color", label: "Color", type: "color", value: "#ff66c4" }],
+  run: (on, options) => on && addStyle(`::selection { background: ${options.color}; color: white; }`),
+});
 // A small window, used for options and for View text.
 const defaultEmojis = ["❤️", "❤️‍🔥", "👍", "😭", "💀", "🔥", "😂", "💔", "🎉", "👀", "🙏", "😔"];
 const plain = (emoji) => emoji.replaceAll("\uFE0F", "");

@@ -7,7 +7,12 @@ Keep the extracted folder, because the extension runs from it.
 
 ## Download files
 1. [Download the zip](https://github.com/thevoid-8095/VenMoored/archive/refs/heads/main.zip).
-2. Extract it (Windows: right-click > **Extract All**).
+
+2. Extract it:
+   - **Windows:** right-click > **Extract All**
+   - **Mac:** double-click the zip
+   - **Linux:** right-click > **Extract Here**, or run `unzip FILENAME.zip`
+   
 3. Keep the folder. It should contain `manifest.json`.
 
 ## Chrome, Edge, Brave, Opera, Vivaldi
