@@ -147,6 +147,7 @@ plugins.push(
   when("Character counter", "Counts characters as you type.", () => {
     const counter = floating("");
     counter.style.zIndex = "99999";
+    counter.style.background = "transparent";
     counter.hidden = true;
 
     function update() {
@@ -155,14 +156,23 @@ plugins.push(
       const length = typing ? (box.value ?? box.innerText).trim().length : 0;
       counter.hidden = !length;
       if (!length) return;
+
+      // Mooted shows a minus number when you're over, which reveals your limit.
+      const around = box.closest("form")?.parentElement;
+      const over = around && [...around.querySelectorAll("span, div, small, output, p")].find(
+        (el) => !el.childElementCount && !box.contains(el) && /^[-−][\d,]+$/.test(el.textContent.trim())
+      );
+      if (over) {
+        const extra = Number(over.textContent.replace(/\D/g, ""));
+        localStorage.setItem("Character counter:max", length - extra);
+      }
+      const max = Number(localStorage.getItem("Character counter:max")) || 2000;
+
+      box.style.setProperty("padding-right", "96px", "important");
       const area = box.getBoundingClientRect();
-      const saved = Number(localStorage.getItem("Character counter:max")) || 2000;
-      const max = box.maxLength > 0 ? box.maxLength : saved;
       counter.textContent = length + "/" + max;
       counter.style.color = length > max ? "#ff6b6b" : "white";
-      box.style.paddingRight = "96px";
-      counter.style.background = "transparent";
-      counter.style.opacity = "0.6";
+      counter.style.opacity = "0.7";
       counter.style.top = area.top + (area.height - counter.offsetHeight) / 2 + "px";
       counter.style.right = window.innerWidth - area.right + "px";
     }
@@ -170,7 +180,7 @@ plugins.push(
     for (const type of ["input", "focusin", "focusout", "keyup"]) {
       document.addEventListener(type, () => setTimeout(update), true);
     }
-    setInterval(update, 500); // hides it when pages switch
+    setInterval(update, 500);
   }),
   when("Clean links", "Removes tracking tags from links you click.", () => {
     window.addEventListener("click", (event) => {
@@ -220,7 +230,19 @@ plugins.push({
 plugins.push({
   name: "Silent typing",
   description: "Others don't see when you're typing.",
-  run: () => {}, // the work happens in silent.js
+  options: [{ key: "me", label: "Your display name (hides your own dots)", type: "text", value: "" }],
+  run: (on, options) => {
+    if (!on || !options.me) return;
+    const hide = () => {
+      for (const row of document.querySelectorAll(".community-member-row.typing")) {
+        const name = row.querySelector("b > span")?.textContent.trim();
+        if (name?.toLowerCase() !== options.me.trim().toLowerCase()) continue;
+        row.classList.remove("typing");
+        row.querySelector(".status-typing")?.classList.remove("status-typing");
+      }
+    };
+    new MutationObserver(hide).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+  },
 });
 plugins.find((p) => p.name === "Character counter").options = [
   { key: "max", label: "Your character limit (set higher if you have a paid plan)", type: "number", value: 2000, min: 100, max: 20000 },
