@@ -25,7 +25,8 @@
       "matches": ["https://mooted.app/*"],
       "js": ["content.js"],
       "css": ["theme.css"]
-    }
+    },
+    { "matches": ["https://mooted.app/*"], "js": ["silent.js"], "run_at": "document_start", "world": "MAIN" }
   ],
   "web_accessible_resources": [
     { "resources": ["icon.png", "gear.png", "backup.png", "plugins.png"], "matches": ["https://mooted.app/*"] }

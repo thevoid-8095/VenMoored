@@ -101,8 +101,10 @@ function addStyle(css) {
   style.textContent = css;
   document.head.append(style);
 }
+
 // For plugins that only need CSS.
 const look = (name, description, css) => ({ name, description, run: (on) => on && addStyle(css) });
+
 // For plugins that only need a little code when turned on.
 const when = (name, description, start) => ({ name, description, run: (on) => on && start() });
 const floating = (position) => {
@@ -143,15 +145,32 @@ plugins.push(
     },
   },
   when("Character counter", "Counts characters as you type.", () => {
-    const el = floating("bottom:6px;right:12px");
-    el.hidden = true;
-    document.addEventListener("input", (event) => {
-      const box = event.target;
-      if (box.closest("dialog")) return;
-      const length = (box.value ?? box.innerText).trim().length;
-      el.textContent = length + " characters";
-      el.hidden = !length;
-    }, true);
+    const counter = floating("");
+    counter.style.zIndex = "99999";
+    counter.hidden = true;
+
+    function update() {
+      const box = document.activeElement;
+      const typing = box && (box.tagName === "TEXTAREA" || box.isContentEditable) && !box.closest("dialog");
+      const length = typing ? (box.value ?? box.innerText).trim().length : 0;
+      counter.hidden = !length;
+      if (!length) return;
+      const area = box.getBoundingClientRect();
+      const saved = Number(localStorage.getItem("Character counter:max")) || 2000;
+      const max = box.maxLength > 0 ? box.maxLength : saved;
+      counter.textContent = length + "/" + max;
+      counter.style.color = length > max ? "#ff6b6b" : "white";
+      box.style.paddingRight = "96px";
+      counter.style.background = "transparent";
+      counter.style.opacity = "0.6";
+      counter.style.top = area.top + (area.height - counter.offsetHeight) / 2 + "px";
+      counter.style.right = window.innerWidth - area.right + "px";
+    }
+
+    for (const type of ["input", "focusin", "focusout", "keyup"]) {
+      document.addEventListener(type, () => setTimeout(update), true);
+    }
+    setInterval(update, 500); // hides it when pages switch
   }),
   when("Clean links", "Removes tracking tags from links you click.", () => {
     window.addEventListener("click", (event) => {
@@ -198,6 +217,15 @@ plugins.push({
   options: [{ key: "color", label: "Color", type: "color", value: "#ff66c4" }],
   run: (on, options) => on && addStyle(`::selection { background: ${options.color}; color: white; }`),
 });
+plugins.push({
+  name: "Silent typing",
+  description: "Others don't see when you're typing.",
+  run: () => {}, // the work happens in silent.js
+});
+plugins.find((p) => p.name === "Character counter").options = [
+  { key: "max", label: "Your character limit (set higher if you have a paid plan)", type: "number", value: 2000, min: 100, max: 20000 },
+];
+
 // A small window, used for options and for View text.
 const defaultEmojis = ["❤️", "❤️‍🔥", "👍", "😭", "💀", "🔥", "😂", "💔", "🎉", "👀", "🙏", "😔"];
 const plain = (emoji) => emoji.replaceAll("\uFE0F", "");
@@ -547,10 +575,10 @@ document.body.append(panel);
 // ===== The top bar button =====
 const button = document.createElement("button");
 button.type = "button";
-button.title = "Plugins";
+button.title = "VenMoored";
 const icon = document.createElement("img");
 icon.src = chrome.runtime.getURL("icon.png");
-icon.alt = "Plugins";
+icon.alt = "VenMoored";
 button.append(icon);
 button.addEventListener("click", () => panel.showModal());
 
@@ -581,7 +609,6 @@ function placeButton() {
     button.id = "venmoored-button";
     button.dataset.placed = "yes";
     icons[0].before(button);
-    document.body.append(tip);
   }
 }
 
