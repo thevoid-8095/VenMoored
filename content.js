@@ -247,6 +247,45 @@ plugins.push({
 plugins.find((p) => p.name === "Character counter").options = [
   { key: "max", label: "Your character limit (set higher if you have a paid plan)", type: "number", value: 2000, min: 100, max: 20000 },
 ];
+const themes = {
+  // top left color, bottom right color
+  Crimson: ["#2a0505", "#0c0000"],
+  Midnight: ["#060a2a", "#02030f"],
+  Sakura: ["#2e0a1e", "#14040c"],
+  Forest: ["#04200f", "#010a05"],
+  Sunset: ["#301005", "#14040f"],
+  Grape: ["#1c0530", "#070214"],
+};
+
+plugins.push({
+  name: "Custom themes",
+  description: "Tints the whole app. Pick a preset, then make it yours.",
+  options: [
+    { key: "look", label: "Start from a preset", type: "select", value: "Crimson", choices: [...Object.keys(themes), "Custom"] },
+    { key: "top", label: "Top left color", type: "color", value: themes.Crimson[0] },
+    { key: "bottom", label: "Bottom right color", type: "color", value: themes.Crimson[1] },
+  ],
+  run: (on, options) => {
+    if (!on) return;
+    const gradient = `linear-gradient(135deg, ${options.top}, ${options.bottom})`;
+    const tint = document.createElement("div");
+    tint.style.cssText = `position:fixed;inset:0;pointer-events:none;z-index:2147483647;mix-blend-mode:screen;background:${gradient}`;
+    document.documentElement.append(tint);
+    // Match the VenMoored menu too.
+    addStyle(`#venmoored-panel aside, #venmoored-panel section, #venmoored-panel header, .venmoored-small {
+      background-image: linear-gradient(${options.top}, ${options.top}); background-blend-mode: screen; }`);
+  },
+});
+// Choosing a preset fills in its colors, which you can then edit.
+document.addEventListener("input", (event) => {
+  const colors = themes[event.target.value];
+  const windowBox = event.target.closest?.(".venmoored-small");
+  if (!colors || !windowBox) return;
+  windowBox.querySelectorAll('input[type="color"]').forEach((input, i) => {
+    input.value = colors[i];
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}, true);
 
 // A small window, used for options and for View text.
 const defaultEmojis = ["❤️", "❤️‍🔥", "👍", "😭", "💀", "🔥", "😂", "💔", "🎉", "👀", "🙏", "😔"];
